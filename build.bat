@@ -13,6 +13,6 @@ if exist "%BUILD_DIR%" (
 	mkdir %BUILD_DIR%
 )
 
-set __Win32_INCLUDES=-luser32 -lgdi32
+set __Win32_INCLUDES=-luser32 -lgdi32 -luser32
 
 clang -std=c17 %__WIN32_INCLUDES% %SOURCE_DIR%\*.c -o %BUILD_DIR%\%EXE_FILE_NAME%.exe

@@ -1,22 +1,33 @@
 #include <Windows.h>
-#include "app_typedef.h"
 
-// https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassa
-// https://youtu.be/cTwh9oHcs1w?t=1046
+#include "app_typedef.h"
+#include "renderbuffer.h"
+
+// https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfo
+// https://youtu.be/cTwh9oHcs1w?t=2725
 
 global_varible bool32 running = true;
+RenderBuffer g_renderbuffer;
 
 LRESULT CALLBACK winProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	LRESULT result = 0;
 	switch(msg)
 	{
+	case WM_SIZE:
+	{
+		RECT rect;
+		GetWindowRect(hWnd, &rect);
+
+		g_renderbuffer.width = rect.right - rect.left;
+		g_renderbuffer.height = rect.bottom - rect.top;
+
+	} break;
 	case WM_CLOSE:
 	case WM_DESTROY:
-		{
+	{
 			running = false;
-			break;
-		}
+	} break;
 	}
 	return DefWindowProcA(hWnd, msg, wParam, lParam);
 }
@@ -25,6 +36,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 {
 	const char* className = "Window_Class";
 	const char* mainWindowTitle = "Breakout";
+
+	int targetWidth = 1920, targetHeight = 1080;
 
 	WNDCLASSA winClass;
 	winClass.style = CS_VREDRAW | CS_HREDRAW;
@@ -47,13 +60,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	  WS_VISIBLE | WS_OVERLAPPEDWINDOW,
 	  CW_USEDEFAULT,
 	  CW_USEDEFAULT,
-	  1920,
-	  1080,
+	  1920 / 4, 
+	  1080 / 4,
 	  NULL,
 	  NULL,
 	  hInstance,
 	  NULL
 	);	
+	HDC hDC = GetDC(hWnd);
 
 	while (running)
 	{
@@ -63,5 +77,24 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+
+		void* memory;
+		BITMAPINFO bitmapInfo;
+	
+		StretchDIBits(
+				hDC,
+				0,
+				0,
+				g_renderbuffer.width,
+				g_renderbuffer.height,
+				0,
+				0,
+				g_renderbuffer.width,	
+				g_renderbuffer.height,
+				g_renderbuffer.pixels,
+				&g_renderbuffer.bitmapInfo,
+				DIB_RGB_COLORS,
+				SRCCOPY
+		);
 	}
 }
