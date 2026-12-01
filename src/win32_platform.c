@@ -1,7 +1,8 @@
 #include <Windows.h>
 
-#include "app_typedef.h"
+#include "app_typedefs.h"
 #include "renderbuffer.h"
+#include "software_rendering.h"
 
 // https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-bitmapinfo
 // https://youtu.be/cTwh9oHcs1w?t=2816
@@ -64,7 +65,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	winClass.hInstance = hInstance;
 	winClass.hIcon = LoadIcon(NULL, IDI_APPLICATION);
 	winClass.hCursor = LoadCursor(NULL, IDC_ARROW);
-	winClass.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
+	winClass.hbrBackground = NULL;
 	winClass.lpszMenuName = NULL;
 	winClass.lpszClassName = className;
 
@@ -94,6 +95,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+
+		graphics_clearScreen(&g_renderbuffer, 0xFF4400);
 
 		StretchDIBits(
 			hDC,

@@ -3,7 +3,7 @@
 
 #include <Windows.h>
 
-#include "app_typedef.h"
+#include "app_typedefs.h"
 
 typedef struct {
 	int width, height;
